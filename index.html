@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>USCIS Case Atlas</title>
+<style>
+:root{color-scheme:light;--ink:#112c33;--muted:#4e666a;--line:#cfdfdc;--paper:#f4f7f3;--accent:#135f51}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}header{background:#112f36;color:white;padding:3rem 1.1rem 2.5rem}main,.wrap{max-width:1040px;margin:auto}main{padding:1.1rem}h1{font-size:clamp(2.7rem,8vw,5rem);letter-spacing:-.07em;line-height:1;margin:.4rem 0 1rem}h2{line-height:1.16;font-size:1.6rem;margin:.3rem 0 .7rem}h3{margin:0 0 .35rem}p{margin:.4rem 0 1rem}.tag{font-size:.76rem;text-transform:uppercase;font-weight:750;letter-spacing:.14em;color:#5ae0b8}.sub{max-width:62ch;color:#d6e7e3}nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-top:1.5rem}nav a{color:#bafae6}a{color:#08624e;text-underline-offset:.18em}.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.card{padding:1.25rem;background:white;border:1px solid var(--line);border-radius:16px;margin-bottom:1rem}small,.muted{color:var(--muted)}label{display:block;margin:.7rem 0 .2rem;font-weight:700}select,input,button{font:inherit;padding:.55rem .65rem;border-radius:7px;border:1px solid #778f91;background:white;color:var(--ink);max-width:100%}select,input[type=date]{width:100%}button{cursor:pointer;background:var(--accent);color:white;margin:.8rem 0 .1rem;font-weight:700}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bd5e1b;outline-offset:2px}.result{background:#e9f5ee;border-left:4px solid var(--accent);padding:.7rem .9rem;margin:.8rem 0;border-radius:4px}.quiet{padding:.6rem .9rem;border-left:4px solid #af7153;background:#fcf2e9}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:.45rem .65rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}td:nth-child(-n+3),th:nth-child(-n+3){text-align:left}code{overflow-wrap:anywhere}footer{padding:.5rem 0 2rem;color:var(--muted)}
+</style></head>
+<body><header><div class="wrap"><div class="tag">Independent research tool · Not a government site</div><h1>USCIS Case Atlas</h1><p class="sub">See how long cases have taken, explore reported approvals, and check whether a priority date is current in a published visa bulletin.</p><nav aria-label="Sections"><a href="#timing">Wait-time context</a><a href="#visas">Visa availability</a><a href="#approvals">Approval data</a><a href="#guide">Filing and sources</a></nav></div></header>
+<main><div class="grid">
+<section class="card" id="timing"><h2>Wait-time context</h2><p class="muted">FY 2025 national historical medians for selected categories. Not current office-specific estimates.</p>
+<label for="category">Form and filing category</label><select id="category"></select>
+<label for="receipt">USCIS receipt date</label><input type="date" id="receipt"><div class="result" id="timingResult" aria-live="polite"></div>
+<p class="quiet">Time already waited does not tell you how much time is left. These medians describe completed cases, not approval odds.</p><a href="https://egov.uscis.gov/processing-times/check">Check current USCIS processing times</a></section>
+<section class="card" id="visas"><h2>Visa availability</h2><p class="muted">December 2026 snapshot · Selected family and employment preference categories · Final Action Dates only.</p>
+<label for="preference">Preference</label><select id="preference"></select>
+<label for="charge">Country of chargeability</label><select id="charge"><option value="0">All areas except those listed</option><option value="1">China (mainland-born)</option><option value="2">India</option><option value="3">Mexico</option><option value="4">Philippines</option></select>
+<label for="priority">Priority date (not necessarily the receipt date)</label><input type="date" id="priority"><div class="result" id="visaResult" aria-live="polite"></div>
+<p class="quiet">A visa number being available is not an approval. For filing, check which chart USCIS designates for the relevant month. Dates can move backward.</p>
+<a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html">December bulletin</a> · <a href="https://www.uscis.gov/visabulletininfo">USCIS filing charts</a></section></div>
+<section id="approvals" class="card"><h2>Monthly approval trends</h2><p>USCIS publishes monthly counts for selected forms. Download a report from the <a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data">USCIS data library</a> and map its rows to the format below. No approval counts are preloaded; this is a local viewer for normalized data.</p><label for="csv">Import normalized CSV (up to 2 MB)</label><input type="file" id="csv" accept=".csv,text/csv"><p><small>Header: <code>month,form,category,received,approved,denied,pending</code>. Use YYYY-MM and whole numbers; leave suppressed or unavailable counts blank. One row per month, form and category. Don't include individual records.</small></p>
+<label for="formFilter">Filter by form</label><select id="formFilter"><option value="">All forms</option></select>
+<p id="importStatus" role="status">No data loaded. Files are processed here in your browser.</p>
+<div class="scroll" tabindex="0" aria-label="Approval counts"><table><thead><tr><th>Month</th><th>Form</th><th>Category</th><th>Received</th><th>Approved</th><th>Denied</th><th>Pending</th><th>Approval share*</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><small>* Approved ÷ (approved + denied), among reported approval/denial decisions in that row; excludes other dispositions. Those decisions can concern earlier filings. Do not divide approvals by same-month receipts or interpret this share as individual odds.</small></p></section>
+<section id="guide" class="card"><h2>Filing and official sources</h2><div class="grid"><div><h3>Start with the exact form</h3><p>Use the current edition and instructions, confirm the fee and filing method, and save the receipt notice. Follow USCIS notices for biometrics, evidence requests or interviews if required.</p><p><a href="https://www.uscis.gov/forms/all-forms">USCIS form index</a> · <a href="https://www.uscis.gov/file-online/forms-available-to-file-online">Online filing list</a> · <a href="https://www.uscis.gov/casestatus">Check your case directly</a></p></div><div><h3>What the data can tell you</h3><p>Monthly reports show outcome counts by form and some filing categories. Quarterly reports add detail for selected forms and offices. The employment-based I-485 inventory groups pending cases by priority-date month and selected countries of chargeability; it is not a complete queue or a list of approvals.</p><p><a href="https://egov.uscis.gov/processing-times/historic-pt">Historical medians</a> · <a href="https://egov.uscis.gov/processing-times/more-info">USCIS timing methodology</a></p></div></div>
+<h3>Case Status API</h3><p>The <a href="https://developer.uscis.gov/api/case-status">USCIS Case Status API</a> looks up an active receipt number. It requires approved production access and is not an aggregate approvals feed. This app does not collect receipt numbers or call the API. Reliable 30-day approval estimates would require outcomes linked to filing dates, including cases still pending and relevant category changes. The public sources above do not provide that for this app.</p></section>
+<footer>For general information, not legal advice. This app has no account, analytics, or server-side storage.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const medians=[['I-485 · Family-based adjustment',7.4],['I-485 · Employment-based adjustment',7.2],['N-400 · Nonmilitary naturalization',5.6],['I-765 · Based on pending I-485',2.2],['I-129F · All classifications',7.7]];
+const finalDates={
+ 'F1':['2021-01-22','2021-01-22','2021-01-22','2008-09-22','2013-11-01'],
+ 'F2A':['2026-11-22','2026-11-22','2026-11-22','2026-05-22','2026-11-22'],
+ 'F2B':['2020-08-22','2020-08-22','2020-08-22','2010-05-15','2014-10-01'],
+ 'F3':['2015-10-22','2015-10-22','2015-10-22','2002-07-15','2006-08-01'],
+ 'EB-1':['C','2023-08-01','2023-02-01','C','C'],
+ 'EB-2':['2025-04-01','2021-10-01','2013-11-01','2025-04-01','2025-04-01'],
+ 'EB-3':['2024-06-15','2022-01-22','2014-01-22','2024-06-15','2023-08-15'],
+ 'EB-3 Other Workers':['2022-06-01','2019-10-01','2014-01-22','2022-06-01','2022-01-01']
+};
+const columns=['month','form','category','received','approved','denied','pending'];
+const fmt=new Intl.NumberFormat('en-US');
+function prettyDate(iso){return new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z'))}
+function compareVisa(cutoff,priority){return cutoff==='C'?'current':cutoff==='U'?'unavailable':!priority?'missing':priority<cutoff?'current':'not-current'}
+function share(approved,denied){return approved===null||denied===null||approved+denied===0?null:100*approved/(approved+denied)}
+function parseCsv(s){
+  const out=[];let row=[],cell='',quoted=false;
+  s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=c}
+    else if(c==='"'&&!cell){quoted=true}else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);out.push(row);row=[];cell=''}else cell+=c;
+  }
+  if(quoted)throw Error('Unclosed quotation mark in CSV.');
+  if(row.length||cell)out.push([...row,cell]);return out.filter(r=>r.some(c=>c.trim()));
+}
+function normalized(s){
+  const [header,...data]=parseCsv(s);
+  if(!header||header.map(x=>x.trim().toLowerCase()).join(',')!==columns.join(','))throw Error('Use the seven-column header shown above.');
+  if(!data.length||data.length>12000)throw Error('Provide 1 to 12,000 data rows.');
+  const seen=new Set();
+  return data.map((r,i)=>{
+    let [month,form,category,...counts]=r.map(x=>x.trim());
+    if(r.length!==7||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!form||!category)throw Error('Invalid month, form or category on row '+(i+2)+'.');
+    form=form.toUpperCase();const key=JSON.stringify([month,form,category.toLowerCase()]);if(seen.has(key))throw Error('Duplicate month, form and category on row '+(i+2)+'.');seen.add(key);
+    return [month,form,category,...counts.map(x=>{if(!x)return null;if(!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x)))throw Error('Invalid count on row '+(i+2)+'.');return Number(x)})];
+  }).sort((a,b)=>b[0].localeCompare(a[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2]));
+}
+function timing(){
+  const median=medians[Number($('category').value)][1],v=$('receipt').value, today=new Date().toISOString().slice(0,10);
+  let msg='FY 2025 national median: '+median+' months.';
+  if(v){if(v>today)msg+=' Enter a receipt date that is not in the future.';else {const days=Math.round((Date.parse(today)-Date.parse(v))/86400000);msg+=' Elapsed: '+fmt.format(days)+' days (about '+(days/30.4375).toFixed(1)+' months).'}}
+  $('timingResult').textContent=msg;
+}
+function visa(){
+  const cutoff=finalDates[$('preference').value][Number($('charge').value)], date=$('priority').value, state=compareVisa(cutoff,date);
+  $('visaResult').textContent=cutoff==='C'?'Current for this category and chargeability in this snapshot.':cutoff==='U'?'Unavailable in this snapshot.':'Final Action cutoff: '+prettyDate(cutoff)+'. '+(state==='missing'?'Enter a priority date to compare.':state==='current'?'Your entered date is earlier than the cutoff.':'Your entered date is not earlier than the cutoff.');
+}
+let rows=[];
+function render(){
+  const target=$('rows'),f=$('formFilter').value;target.replaceChildren();
+  for(const r of rows.filter(x=>!f||x[1]===f)){
+    const tr=document.createElement('tr'),s=share(r[4],r[5]);
+    for(const value of [...r,s===null?'—':s.toFixed(1)+'%']){const td=document.createElement('td');td.textContent=value===null?'—':typeof value==='number'?fmt.format(value):value;tr.append(td)}target.append(tr)
+  }
+}
+function init(){
+  medians.forEach(([n],i)=>$('category').add(new Option(n,String(i))));
+  Object.keys(finalDates).forEach(n=>$('preference').add(new Option(n,n)));
+  for(const id of ['category','receipt'])$(id).addEventListener('input',timing);
+  for(const id of ['preference','charge','priority'])$(id).addEventListener('input',visa);
+  $('formFilter').addEventListener('change',render);
+  $('csv').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{if(f.size>2000000)throw Error('The file exceeds 2 MB.');rows=normalized(await f.text());$('formFilter').replaceChildren(new Option('All forms',''));[...new Set(rows.map(r=>r[1]))].sort().forEach(n=>$('formFilter').add(new Option(n,n)));render();$('importStatus').textContent='Loaded '+fmt.format(rows.length)+' rows.';
+    }catch(err){$('importStatus').textContent='No new file loaded: '+err.message+(rows.length?' Previous data remains displayed.':'');}
+  });timing();visa();
+}
+if(typeof document!=='undefined')init();
+if(typeof module!=='undefined')module.exports={normalized,compareVisa,share,finalDates};
+</script></body></html>
